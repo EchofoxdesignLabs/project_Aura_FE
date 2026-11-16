@@ -1,5 +1,6 @@
 {
   "id": "avatar-placeholder-01",
+  "concept": "Sam: shirt and tie",
   "kind": "avatar-composite-placeholder",
   "frameSize": [64, 128],
   "feetPivot": [32, 120],

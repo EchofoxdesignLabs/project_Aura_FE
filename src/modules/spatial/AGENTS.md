@@ -27,12 +27,15 @@ over the canvas.
 | `systems/PlayerManager.ts` | Syncs the `players` in the store to `PlayerSprite`s, placing them with `gridToScreen`. Remote players interpolate toward `setTargetPosition`, and the local player moves on its own. Anyone whose `seatId` resolves to a seat (`FurnitureManager.getSeat`) is pinned to the seat point in the sit pose, at a depth between the seat's base and front layers. |
 | `systems/ProximitySystem.ts` | Every 500 ms it sets the volume of each remote user: full within 1.5 tiles, fading out to zero at 6 tiles. This only adjusts volume, because the server decides which streams arrive. |
 | `systems/MeetingSystem.ts` | While in a meeting, it stops proximity and sets participants to full volume. |
-| `entities/PlayerSprite.ts` | One avatar: the engine-drawn shadow with a preset-colour ring, the animated sheet, and a name tag kept at screen size above the world. Facing comes from movement; walk playback follows speed. |
-| `entities/avatar-animations.ts` | Loads Aseprite avatar sheets and creates one animation per tag, keyed `<sheet>:<tag>` (for example `avatar-placeholder-01:walk-se`). e, sw and ne play w, se and nw flipped (R-14). |
+| `entities/PlayerSprite.ts` | One avatar: the engine-drawn shadow with a ring in the character's accent colour, the character's animated sheet, and a name tag kept at screen size above the world. Facing comes from movement; walk playback follows speed. `updateAvatarConfig` swaps the sheet live, keeping the current action and facing. |
+| `entities/avatar-animations.ts` | Preloads every character sheet in `AVATAR_SHEETS` and creates one animation per tag, keyed `<sheet>:<tag>` (for example `avatar-placeholder-01:walk-se`). e, sw and ne play w, se and nw flipped (R-14). A sheet that fails to load falls back to `DEFAULT_AVATAR_SHEET`. |
 | `utils/isometric.ts` | **All coordinate math**: `buildIsoLayout` (always 64×32 art tiles, with wall headroom), `gridToScreen`, `screenToGrid`, `snapToGrid`, tile, zone and furniture diamonds, `DEPTH` bands and sort keys, and polygon hit-tests. `gridToScreen(x, y)` is the **top vertex** of cell (x, y). |
 | `utils/tiled-map.ts` | Tiled `.tmj` types and gid, tileset and property lookups. |
-| `utils/avatar-presets.ts` | Avatar presets and palettes. They must match the backend `@app/common/avatar`. |
+| `utils/avatar-presets.ts` | The playable characters: preset id (stored in `avatarConfig.presetId`) → sheet, name and accent colour. The ids must match the backend `SUPPORTED_AVATAR_PRESET_IDS` in `@app/common/avatar`. To add a character: export its sheet from Aura_Assets, run `npm run assets:sync`, add a preset here and its id on the backend. |
+| `utils/character-sheet.ts` | Sheet geometry for React previews (frame size, one row per tag, crops). Update it if the export layout changes. |
 | `utils/desk-panel-bridge.ts` | Hands the scene's `NetworkManager` to the React `DeskPanel`. |
+| `ui/components/CharacterSprite.tsx` | `CharacterSprite` draws a pose from a sheet in React (CSS `steps()` animation, `aura-sprite-strip` in `index.css`). `CharacterPortrait` is the round head portrait used by `UserPill` and the pickers. |
+| `ui/components/AvatarPicker.tsx`, `ui/components/ProfileSidebar.tsx` | Character picker: a turntable stage plus character cards in the profile drawer, and portraits only (`compact`) on the register and invite forms. The profile saves through `useAuthStore.updateAvatar` (`PATCH /users/me/avatar`, then `player:update-avatar`). |
 | `ui/HUD.tsx` | Overlay that holds `ZoneBadge`, `UserPill` (which opens `ProfileSidebar`), `DeskPanel`, `PresenceCounter`, `MediaToolbar`, `Minimap`, and the "Edit Office" button for ORG_ADMIN. |
 | `ui/MeetingOverlay.tsx`, `ui/components/VideoTile.tsx` | Meeting grid with camera and screen tiles, driven by `media.store` `remoteMedia`. |
 | `ui/ProximityIndicator.tsx` | Shows who is nearby. |
@@ -53,9 +56,9 @@ over the canvas.
 
 ## Gaps
 
-- Avatars are one composite placeholder sheet. Layered avatars (body, top, hair) and key-ramp recolouring (R-39 to R-43) are
-  not built yet, so `avatarConfig.presetId` only colours the shadow ring.
-- `work` and `wave` animations are loaded but unused. `sit` is used (only `sit-se` / `sit-nw` are drawn; the other two are mirrors).
+- Each character is one composite placeholder sheet. Layered avatars (body, top, hair) and key-ramp recolouring (R-39 to R-43)
+  are not built yet, so `avatarConfig.paletteId` is stored but unused, and the pickers pass it through unchanged.
+- `work` and `wave` animations are loaded but unused in the world (the profile preview plays `wave`). `sit` is used (only `sit-se` / `sit-nw` are drawn; the other two are mirrors).
 - Remote avatars are not collision-checked, because the client trusts each player's own position.
 - The server spawns at the lobby centre (kept clear on `aura-office-02`). If furniture is ever placed there, the client steps to the
   nearest free cell.

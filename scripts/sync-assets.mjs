@@ -12,7 +12,7 @@
  *   export/furniture/<id>.png               → public/assets/furniture/sheets/<id>.png      (view-se | view-nw [, front row])
  *   export/furniture/thumbnails/<id>.png    → public/assets/furniture/thumbnails/<id>.png  (64×64 catalog thumbnails)
  *   export/furniture/furniture.manifest.json → src/modules/builder/catalog/furniture.manifest.json
- *   export/characters/<id>.png|.json        → public/assets/characters/                     (Aseprite sheet + JSON)
+ *   export/characters/<id>.png|.json        → public/assets/characters/                     (Aseprite sheet + JSON, one per character)
  *   tiled/<map>.tmj                         → public/assets/maps/<map>.tmj
  *   tileset images referenced by each map   → public/assets/maps/<same relative path>       (image-collection tilesets skipped)
  *
@@ -74,7 +74,11 @@ copy(join(furnitureExport, 'furniture.manifest.json'), manifestTarget);
 
 const characterExport = join(source, 'export', 'characters');
 resetDir(join(publicAssets, 'characters'));
-for (const name of listFiles(characterExport, (n) => /\.(png|json)$/.test(n) && !n.endsWith('.preview.png'))) {
+// A sheet is <id>.png + <id>.json (+ <id>.meta.json). PNGs with no sheet JSON (previews, the lineup) are skipped.
+const characterFiles = listFiles(characterExport, (n) => /\.(png|json)$/.test(n));
+const sheetJson = new Set(characterFiles.filter((n) => n.endsWith('.json') && !n.endsWith('.meta.json')));
+for (const name of characterFiles) {
+  if (name.endsWith('.png') && !sheetJson.has(name.replace(/\.png$/, '.json'))) continue;
   copy(join(characterExport, name), join(publicAssets, 'characters', name));
 }
 
