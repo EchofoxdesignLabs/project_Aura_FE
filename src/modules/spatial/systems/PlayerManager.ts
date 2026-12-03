@@ -62,7 +62,8 @@ export class PlayerManager {
         });
 
         Object.keys(prevPlayers).forEach((userId) => {
-          if (!newPlayers[userId]) this.removePlayer(userId);
+          // Rejoining after a reconnect empties the list for a moment; our own avatar stays.
+          if (!newPlayers[userId] && userId !== currentLocalId) this.removePlayer(userId);
         });
       },
     );

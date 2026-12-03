@@ -64,8 +64,14 @@ export function GameContainer() {
         console.log('[GameContainer] Received office:state payload:', state);
 
         const gameStore = useGameStore.getState();
+        const me = gameStore.players[gameStore.localPlayerId ?? ''];
         gameStore.setOffice(state.office, state.zones);
-        gameStore.setAllPlayers(state.players);
+        // The server puts us back at the spawn point until NetworkManager resends where we really are.
+        gameStore.setAllPlayers(
+          state.players.map((player) =>
+            player.userId === me?.userId ? { ...player, x: me.x, y: me.y, seatId: me.seatId } : player,
+          ),
+        );
         gameStore.setConnectionStatus('connected');
 
         // Load furniture placements into the builder store
