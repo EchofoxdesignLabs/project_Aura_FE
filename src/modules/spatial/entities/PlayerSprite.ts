@@ -6,8 +6,8 @@ import {
   AVATAR_FEET,
   AVATAR_FRAME,
   AVATAR_HEAD_HEIGHT,
-  AVATAR_SHEET,
   AVATAR_WALK_SPEED,
+  DEFAULT_AVATAR_SHEET,
   facingFromVelocity,
   hasAvatarSheet,
   resolveAvatarAnim,
@@ -45,6 +45,8 @@ export class PlayerSprite extends Phaser.GameObjects.Container {
   private readonly tag: Phaser.GameObjects.Container;
   private readonly nameText: Phaser.GameObjects.Text;
   private currentPreset: AvatarPreset;
+  /** The loaded sheet this avatar plays (its preset's, or the default if that failed to load). */
+  private sheet: string | null;
 
   private facing: Facing = 's';
   private action: AvatarAction = 'idle';
@@ -71,23 +73,24 @@ export class PlayerSprite extends Phaser.GameObjects.Container {
     this.targetY = y;
     this.prevX = x;
     this.prevY = y;
-    this.currentPreset = getPreset(avatarConfig?.presetId ?? '');
+    this.currentPreset = getPreset(avatarConfig?.presetId);
+    this.sheet = this.resolveSheet(this.currentPreset);
 
     // 1. Ground shadow (R-42: 28 × 10, drawn by the engine). The ring shows the user's preset colour.
     this.shadow = scene.add.ellipse(0, 0, 28, 10, 0x000000, 0.28);
     this.shadow.setStrokeStyle(1, this.currentPreset.accentColor, 0.9);
     this.add(this.shadow);
 
-    // 2. Body: the Aseprite sheet, or a coloured placeholder if art failed to load.
-    if (hasAvatarSheet(scene)) {
-      this.bodySprite = scene.add.sprite(0, 0, AVATAR_SHEET);
+    // 2. Body: the character's Aseprite sheet, or a coloured placeholder if no art loaded.
+    if (this.sheet) {
+      this.bodySprite = scene.add.sprite(0, 0, this.sheet);
       this.bodySprite.setOrigin(AVATAR_FEET.x / AVATAR_FRAME.width, AVATAR_FEET.y / AVATAR_FRAME.height);
       this.add(this.bodySprite);
       this.fallbackBody = null;
       this.playCurrent();
     } else {
       this.bodySprite = null;
-      this.fallbackBody = scene.add.circle(0, -18, 16, this.currentPreset.bodyColor);
+      this.fallbackBody = scene.add.circle(0, -18, 16, this.currentPreset.accentColor);
       this.fallbackBody.setStrokeStyle(2, this.currentPreset.accentColor, 0.8);
       this.add(this.fallbackBody);
     }
@@ -227,7 +230,7 @@ export class PlayerSprite extends Phaser.GameObjects.Container {
     return { ...this.getBodyRect(), bottom: this.y - 24 };
   }
 
-  /** Update the avatar visual when config changes. */
+  /** Switches to another character, keeping the current action and facing. */
   public updateAvatarConfig(config: AvatarConfig): void {
     const next = getPreset(config.presetId);
     if (next.id === this.currentPreset.id) return;
@@ -235,8 +238,14 @@ export class PlayerSprite extends Phaser.GameObjects.Container {
     this.currentPreset = next;
     this.shadow.setStrokeStyle(1, next.accentColor, 0.9);
     if (this.fallbackBody) {
-      this.fallbackBody.fillColor = next.bodyColor;
+      this.fallbackBody.fillColor = next.accentColor;
       this.fallbackBody.setStrokeStyle(2, next.accentColor, 0.8);
+    }
+
+    const sheet = this.resolveSheet(next);
+    if (sheet && sheet !== this.sheet) {
+      this.sheet = sheet;
+      this.playCurrent(true);
     }
   }
 
@@ -246,6 +255,12 @@ export class PlayerSprite extends Phaser.GameObjects.Container {
   }
 
   // ─── Internal ───
+
+  private resolveSheet(preset: AvatarPreset): string | null {
+    if (hasAvatarSheet(this.scene, preset.sheet)) return preset.sheet;
+    if (hasAvatarSheet(this.scene, DEFAULT_AVATAR_SHEET)) return DEFAULT_AVATAR_SHEET;
+    return null;
+  }
 
   private setAction(action: AvatarAction, speed: number): void {
     const changed = action !== this.action;
@@ -258,8 +273,8 @@ export class PlayerSprite extends Phaser.GameObjects.Container {
   }
 
   private playCurrent(restart = false): void {
-    if (!this.bodySprite) return;
-    const { key, flipX } = resolveAvatarAnim(AVATAR_SHEET, this.action, this.facing);
+    if (!this.bodySprite || !this.sheet) return;
+    const { key, flipX } = resolveAvatarAnim(this.sheet, this.action, this.facing);
     this.bodySprite.setFlipX(flipX);
     if (restart || this.bodySprite.anims.currentAnim?.key !== key) {
       // Keep the walk phase when only the direction changes.

@@ -1,15 +1,18 @@
 import Phaser from 'phaser';
 import { assetUrl } from '@core/utils/asset-url';
+import { AVATAR_SHEETS, DEFAULT_PRESET } from '../utils/avatar-presets';
 
 /**
  * Avatar sprite sheets and animations (Asset Rulebook R-14, R-36, R-61 to R-63).
  *
- * Sheets are Aseprite exports (`npm run assets:sync` copies them to public/assets/characters). Every tag
+ * One sheet per character (see `AVATAR_PRESETS`). Sheets are Aseprite exports (`npm run assets:sync` copies them
+ * to public/assets/characters) and share one layout, so any sheet can play any action. Every tag
  * becomes one Phaser animation keyed `<sheet>:<tag>` (e.g. `avatar-placeholder-01:walk-se`) with the
  * frame durations the artist set. Directions e, sw and ne are not drawn: they play w, se and nw flipped.
  */
 
-export const AVATAR_SHEET = 'avatar-placeholder-01';
+/** Sheet used when a player's own sheet failed to load. */
+export const DEFAULT_AVATAR_SHEET = DEFAULT_PRESET.sheet;
 
 /** Frame size and feet pivot (R-36). */
 export const AVATAR_FRAME = { width: 64, height: 128 } as const;
@@ -32,19 +35,25 @@ interface AsepriteJson {
 }
 
 export function preloadAvatarSheets(scene: Phaser.Scene): void {
-  if (scene.textures.exists(AVATAR_SHEET)) return;
-  scene.load.aseprite(
-    AVATAR_SHEET,
-    assetUrl(`assets/characters/${AVATAR_SHEET}.png`),
-    assetUrl(`assets/characters/${AVATAR_SHEET}.json`),
-  );
+  for (const sheet of AVATAR_SHEETS) {
+    if (scene.textures.exists(sheet)) continue;
+    scene.load.aseprite(
+      sheet,
+      assetUrl(`assets/characters/${sheet}.png`),
+      assetUrl(`assets/characters/${sheet}.json`),
+    );
+  }
 }
 
-/** Creates `<sheet>:<tag>` animations from the Aseprite JSON. Safe to call more than once. */
-export function createAvatarAnimations(scene: Phaser.Scene, sheet = AVATAR_SHEET): void {
+/** Creates `<sheet>:<tag>` animations for every character sheet. Safe to call more than once. */
+export function createAvatarAnimations(scene: Phaser.Scene): void {
+  for (const sheet of AVATAR_SHEETS) createSheetAnimations(scene, sheet);
+}
+
+function createSheetAnimations(scene: Phaser.Scene, sheet: string): void {
   const data = scene.cache.json.get(sheet) as AsepriteJson | undefined;
   if (!data || !scene.textures.exists(sheet)) {
-    console.warn(`[Avatar] Sheet "${sheet}" is not loaded; avatars fall back to placeholders.`);
+    console.warn(`[Avatar] Sheet "${sheet}" is not loaded; its avatars fall back to ${DEFAULT_AVATAR_SHEET}.`);
     return;
   }
 
@@ -75,7 +84,7 @@ export function createAvatarAnimations(scene: Phaser.Scene, sheet = AVATAR_SHEET
   }
 }
 
-export function hasAvatarSheet(scene: Phaser.Scene, sheet = AVATAR_SHEET): boolean {
+export function hasAvatarSheet(scene: Phaser.Scene, sheet: string): boolean {
   return scene.textures.exists(sheet) && scene.anims.exists(`${sheet}:idle-s`);
 }
 
@@ -113,5 +122,6 @@ export function facingFromVelocity(vx: number, vy: number): Facing | null {
   }
 }
 
-/** Walking speed in screen px/s at 1×. The walk cycle plays at the artist's timing at this speed (R-61). */
-export const AVATAR_WALK_SPEED = 200;
+/** Walking speed in screen px/s at 1×. The walk cycle plays at the artist's timing at this speed (R-61), and the walk
+ * stride is drawn for it (R-64: 12 px per 100 ms frame in `w`). Change the two together. */
+export const AVATAR_WALK_SPEED = 120;

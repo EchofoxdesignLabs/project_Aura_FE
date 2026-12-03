@@ -59,7 +59,7 @@ Auth is restored from `localStorage` (`aura_token`, `aura_user`) by `useAuthStor
 
 ## Asset pipeline
 
-Art follows the **Aura Asset Rulebook** (`docs/Aura Asset Rulebook.docx`, rules R-01 to R-63). It lives in the separate
+Art follows the **Aura Asset Rulebook** (`docs/Aura Asset Rulebook.docx`, rules R-01 to R-64). It lives in the separate
 `Aura_Assets` folder (local: `D:\Echofox\Aura_Assets`, see its README):
 
 ```
@@ -69,7 +69,8 @@ Aseprite sources ──tools/build.ps1──▶ Aura_Assets/export + tiled/*.tmj
 
 - Furniture: one sheet per catalog id plus `furniture.manifest.json` (bundled into `src/modules/builder/catalog`). Canvas and
   anchor follow R-19 and R-20, so placement needs no offsets.
-- Avatars: Aseprite sheet and JSON. Each tag becomes an animation.
+- Avatars: one Aseprite sheet and JSON per character. Each tag becomes an animation. Characters are listed in
+  `src/modules/spatial/utils/avatar-presets.ts`.
 - Map: the office's `mapKey` (from the backend) selects `public/assets/maps/<mapKey>.tmj` for floors, walls and wall collision.
   Its furniture, zones and spawn object layers are seeded by the backend, not drawn from the map.
 - Tiles are always 64×32 (R-01). The office's stored `tileWidth` and `tileHeight` are ignored when rendering.
