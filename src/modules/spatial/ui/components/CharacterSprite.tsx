@@ -4,7 +4,7 @@ import { cn } from '@core/utils/cn';
 import type { AvatarPreset } from '@spatial/utils/avatar-presets';
 import {
   CHARACTER_FRAME,
-  CHARACTER_SHEET_SIZE,
+  CHARACTER_SHEET_WIDTH,
   FULL_FRAME_CROP,
   PORTRAIT_CROP,
   resolveCharacterTag,
@@ -56,7 +56,8 @@ export function CharacterSprite({
     marginLeft: -cropX * scale,
     marginTop: -crop.y * scale,
     backgroundImage: `url(${assetUrl(`assets/characters/${preset.sheet}.png`)})`,
-    backgroundSize: `${CHARACTER_SHEET_SIZE.width * scale}px ${CHARACTER_SHEET_SIZE.height * scale}px`,
+    // Height is `auto` so sheets with extra rows keep their aspect ratio.
+    backgroundSize: `${CHARACTER_SHEET_WIDTH * scale}px auto`,
     backgroundPosition: `0px ${-tag.row * frameH * scale}px`,
     backgroundRepeat: 'no-repeat',
     imageRendering: 'pixelated',

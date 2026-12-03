@@ -34,6 +34,8 @@ export const AVATAR_PRESETS: readonly AvatarPreset[] = [
   { id: 'aura-03', sheet: 'avatar-placeholder-03', label: 'Daniel', description: 'Suit and beard',     accentColor: 0xf43f5e, accentColorCss: '#f43f5e' },
   { id: 'aura-04', sheet: 'avatar-placeholder-04', label: 'Priya',  description: 'Sweater and skirt',  accentColor: 0xeab308, accentColorCss: '#eab308' },
   { id: 'aura-05', sheet: 'avatar-placeholder-05', label: 'Erin',   description: 'Blazer and bun',     accentColor: 0x10b981, accentColorCss: '#10b981' },
+  // aura-06 … aura-10 are retired (old colour tokens still in stored configs), so new characters continue at aura-11.
+  { id: 'aura-11', sheet: 'avatar-isos-base-01',   label: 'Isos',   description: 'Base body',          accentColor: 0xa855f7, accentColorCss: '#a855f7' },
 ];
 
 /** Every sheet the world needs to preload. */

@@ -59,7 +59,7 @@ Auth is restored from `localStorage` (`aura_token`, `aura_user`) by `useAuthStor
 
 ## Asset pipeline
 
-Art follows the **Aura Asset Rulebook** (`docs/Aura Asset Rulebook.docx`, rules R-01 to R-63). It lives in the separate
+Art follows the **Aura Asset Rulebook** (`docs/Aura Asset Rulebook.docx`, rules R-01 to R-64). It lives in the separate
 `Aura_Assets` folder (local: `D:\Echofox\Aura_Assets`, see its README):
 
 ```

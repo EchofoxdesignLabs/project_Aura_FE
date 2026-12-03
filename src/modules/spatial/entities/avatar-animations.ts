@@ -122,5 +122,6 @@ export function facingFromVelocity(vx: number, vy: number): Facing | null {
   }
 }
 
-/** Walking speed in screen px/s at 1×. The walk cycle plays at the artist's timing at this speed (R-61). */
-export const AVATAR_WALK_SPEED = 200;
+/** Walking speed in screen px/s at 1×. The walk cycle plays at the artist's timing at this speed (R-61), and the walk
+ * stride is drawn for it (R-64: 12 px per 100 ms frame in `w`). Change the two together. */
+export const AVATAR_WALK_SPEED = 120;

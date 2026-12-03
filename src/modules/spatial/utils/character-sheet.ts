@@ -8,7 +8,8 @@
  */
 
 export const CHARACTER_FRAME = { width: 64, height: 128 } as const;
-export const CHARACTER_SHEET_SIZE = { width: 384, height: 2048 } as const;
+/** Every sheet is 6 frames wide. Height varies (newer sheets add rows after wave-se), so it is never assumed. */
+export const CHARACTER_SHEET_WIDTH = 384;
 export const CHARACTER_FEET_Y = 120;
 
 export interface CharacterTag {
