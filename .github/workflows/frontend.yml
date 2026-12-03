@@ -1,0 +1,49 @@
+# Pull requests: lint and build the web app.
+# Push to dev: do the same, then copy the build to the test server, where Caddy serves it.
+#
+# Deploying needs these under Settings > Secrets and variables > Actions. Without
+# DEPLOY_HOST the deploy step is skipped.
+#   Variables: DEPLOY_HOST (server IP), DEPLOY_KNOWN_HOSTS (output of ssh-keyscan),
+#              VITE_AURA_API_URL, VITE_AURA_REALTIME_URL
+#   Secret:    DEPLOY_SSH_KEY (the backend repo's deploy key; see its scripts/deploy.sh)
+name: Frontend
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: frontend-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          # The web build doesn't need the Electron download.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_AURA_API_URL: ${{ vars.VITE_AURA_API_URL }}
+          VITE_AURA_REALTIME_URL: ${{ vars.VITE_AURA_REALTIME_URL }}
+      - name: Deploy to the server
+        if: github.event_name == 'push' && vars.DEPLOY_HOST != ''
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy)
+          tar -cz -C dist . | ssh -i ~/.ssh/deploy "ubuntu@$HOST" web

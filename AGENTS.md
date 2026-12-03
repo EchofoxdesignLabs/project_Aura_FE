@@ -102,11 +102,13 @@ Aseprite sources ──tools/build.ps1──▶ Aura_Assets/export + tiled/*.tmj
 Work happens on feature branches named `feat*` and goes through PRs to `dev`, then `staging`, then `main`. `origin/main` is far behind, so work lives on the feature branches.
 Build output (`dist`, `dist-electron`, `*.tsbuildinfo`) is git-ignored. Do not commit it.
 
+CI/CD is `.github/workflows/frontend.yml`: pull requests are linted and built, and merging to `dev` deploys to the test server.
+
 ## Known gaps (as of 2026-10)
 
 - No automated tests.
 - The JWT is stored in `localStorage` with a 1-day expiry, and there is no refresh or expiry check on hydrate. An expired token fails only at the socket handshake.
 - Vite `base` is `/` so deep links (`/invite/:token`) load their assets. The host must serve `index.html` for unknown
-  paths (Cloudflare Pages does by default). Packaged Electron loads the hosted URL, so it shares this routing.
+  paths (the backend repo's `Caddyfile` does). Packaged Electron loads the hosted URL, so it shares this routing.
 - Lots of `console.log` in the hot paths (socket requests, SFU, office state).
 - The main bundle is over 500 kB (Phaser). Lazy-load `GameContainer`.
