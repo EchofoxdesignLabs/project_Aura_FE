@@ -10,6 +10,7 @@ import type { Office, OfficeStatePayload } from '@core/types';
 
 import { OfficeCard } from '../components/OfficeCard';
 import { InviteModal } from '../components/InviteModal';
+import { TeamModal } from '../components/TeamModal';
 import { useBuilderStore } from '../../../builder/state/builder.store';
 
 export function OfficeSelectScreen() {
@@ -29,6 +30,7 @@ export function OfficeSelectScreen() {
   const [connectingOfficeId, setConnectingOfficeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [teamOpen, setTeamOpen] = useState(false);
 
   const officeCountLabel = useMemo(
     () => `${offices.length.toString().padStart(2, '0')} office${offices.length === 1 ? '' : 's'}`,
@@ -198,6 +200,9 @@ export function OfficeSelectScreen() {
                   <Button variant="outline" onClick={() => setInviteOpen(true)}>
                     + Invite Member
                   </Button>
+                  <Button variant="outline" onClick={() => setTeamOpen(true)}>
+                    Team
+                  </Button>
                   {offices.length > 0 && (
                     <Button
                       variant="ghost"
@@ -218,6 +223,7 @@ export function OfficeSelectScreen() {
         </header>
 
         <InviteModal open={inviteOpen} onClose={() => setInviteOpen(false)} />
+        {isAdmin && teamOpen && <TeamModal onClose={() => setTeamOpen(false)} />}
 
         {error ? (
           <div className="rounded-2xl border border-rose-400/20 bg-rose-400/10 px-5 py-4 text-sm text-rose-100">

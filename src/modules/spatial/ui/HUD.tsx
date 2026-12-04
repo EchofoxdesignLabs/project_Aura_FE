@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { UserPlus } from 'lucide-react';
+import { UserPlus, Users } from 'lucide-react';
 import { ZoneBadge } from './components/ZoneBadge';
 import { UserPill } from './components/UserPill';
 import { PresenceCounter } from './components/PresenceCounter';
@@ -9,6 +9,7 @@ import { DeskPanel } from './components/DeskPanel';
 import { useAuthStore } from '@core/store/auth.store';
 import { useBuilderStore } from '../../builder/state/builder.store';
 import { InviteModal } from '../../office/ui/components/InviteModal';
+import { TeamModal } from '../../office/ui/components/TeamModal';
 
 export function HUD() {
   const userRole = useAuthStore((s) => s.user?.role);
@@ -16,6 +17,7 @@ export function HUD() {
   const enterEditMode = useBuilderStore((s) => s.enterEditMode);
 
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [teamOpen, setTeamOpen] = useState(false);
 
   const isAdmin = userRole === 'ORG_ADMIN';
 
@@ -33,7 +35,16 @@ export function HUD() {
         <div className="flex w-full items-start justify-between">
           <ZoneBadge />
           <div className="flex items-center gap-2">
-            {/* Invite and Edit Office buttons — ORG_ADMIN only */}
+            {/* Team, Invite and Edit Office buttons — ORG_ADMIN only */}
+            {isAdmin && (
+              <button
+                onClick={() => setTeamOpen(true)}
+                className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-slate-700/50 bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-300 shadow-lg backdrop-blur-md transition-all hover:border-cyan-500/40 hover:bg-slate-800/90 hover:text-cyan-300 hover:shadow-cyan-500/10"
+              >
+                <Users className="h-3.5 w-3.5" />
+                Team
+              </button>
+            )}
             {isAdmin && (
               <button
                 onClick={() => setInviteOpen(true)}
@@ -83,6 +94,7 @@ export function HUD() {
 
       {/* Outside the HUD layer so it covers the video overlays too */}
       <InviteModal open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      {isAdmin && teamOpen && <TeamModal onClose={() => setTeamOpen(false)} />}
     </>
   );
 }
