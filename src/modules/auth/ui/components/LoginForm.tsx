@@ -5,7 +5,8 @@ import { Button } from '@core/ui/Button';
 import { Input } from '@core/ui/Input';
 
 interface LoginFormProps {
-  onSwitchToRegister: () => void;
+  /** Left out when sign-up is closed. */
+  onSwitchToRegister?: () => void;
 }
 
 export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
@@ -86,15 +87,17 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
           Enter Workspace
         </Button>
 
-        <Button
-          type="button"
-          variant="ghost"
-          className="w-full justify-center text-slate-300"
-          onClick={onSwitchToRegister}
-          disabled={isLoading}
-        >
-          Need a workspace? Create one
-        </Button>
+        {onSwitchToRegister ? (
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full justify-center text-slate-300"
+            onClick={onSwitchToRegister}
+            disabled={isLoading}
+          >
+            Need a workspace? Create one
+          </Button>
+        ) : null}
       </div>
     </form>
   );

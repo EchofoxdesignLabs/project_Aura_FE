@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { apiClient } from '@core/api/api.client';
 import { useAuthStore } from '@core/store/auth.store';
 import { Button } from '@core/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui/Card';
@@ -56,6 +57,14 @@ function AuthModeToggle({
 export function LoginScreen() {
   const clearError = useAuthStore((state) => state.clearError);
   const [mode, setMode] = useState<AuthMode>('login');
+  const [signupEnabled, setSignupEnabled] = useState(false);
+
+  useEffect(() => {
+    apiClient
+      .get<{ enabled: boolean }>('/auth/signup')
+      .then(({ enabled }) => setSignupEnabled(enabled))
+      .catch(() => setSignupEnabled(false));
+  }, []);
 
   useEffect(() => {
     clearError();
@@ -155,19 +164,19 @@ export function LoginScreen() {
                 </CardDescription>
               </div>
 
-              <AuthModeToggle mode={mode} onModeChange={setMode} />
+              {signupEnabled ? <AuthModeToggle mode={mode} onModeChange={setMode} /> : null}
             </CardHeader>
 
             <CardContent className="space-y-6 pt-6">
               {isLoginMode ? (
-                <LoginForm onSwitchToRegister={() => setMode('register')} />
+                <LoginForm onSwitchToRegister={signupEnabled ? () => setMode('register') : undefined} />
               ) : (
                 <RegisterForm onSwitchToLogin={() => setMode('login')} />
               )}
 
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3 text-sm text-slate-400">
                 {isLoginMode
-                  ? 'No self-service user signup exists yet. Workspace creation is organization-level and produces the first admin account.'
+                  ? 'New here? Ask your admin for an invite link.'
                   : 'After a successful registration, the app will attempt to sign you in automatically with the admin credentials you just created.'}
               </div>
             </CardContent>
