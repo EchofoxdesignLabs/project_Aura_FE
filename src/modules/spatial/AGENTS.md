@@ -36,7 +36,7 @@ over the canvas.
 | `utils/desk-panel-bridge.ts` | Hands the scene's `NetworkManager` to the React `DeskPanel`. |
 | `ui/components/CharacterSprite.tsx` | `CharacterSprite` draws a pose from a sheet in React (CSS `steps()` animation, `aura-sprite-strip` in `index.css`). `CharacterPortrait` is the round head portrait used by `UserPill` and the pickers. |
 | `ui/components/AvatarPicker.tsx`, `ui/components/ProfileSidebar.tsx` | Character picker: a turntable stage plus character cards in the profile drawer, and portraits only (`compact`) on the register and invite forms. The profile saves through `useAuthStore.updateAvatar` (`PATCH /users/me/avatar`, then `player:update-avatar`). |
-| `ui/HUD.tsx` | Overlay that holds `ZoneBadge`, `UserPill` (which opens `ProfileSidebar`), `DeskPanel`, `PresenceCounter`, `MediaToolbar`, `Minimap`, and the "Edit Office" button for ORG_ADMIN. |
+| `ui/HUD.tsx` | Overlay that holds `ZoneBadge`, `UserPill` (which opens `ProfileSidebar`), `DeskPanel`, `PresenceCounter`, `MediaToolbar`, `Minimap`, and the "Invite" (`InviteModal`) and "Edit Office" buttons for ORG_ADMIN. |
 | `ui/MeetingOverlay.tsx`, `ui/components/VideoTile.tsx` | Meeting grid with camera and screen tiles, driven by `media.store` `remoteMedia`. |
 | `ui/ProximityIndicator.tsx` | Shows who is nearby. |
 

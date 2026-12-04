@@ -4,14 +4,14 @@ UI-only module. All state and REST calls live in `@core/store/auth.store`.
 
 | File | Role |
 |------|------|
-| `ui/screens/LoginScreen.tsx` | Toggles between the login and register forms. |
+| `ui/screens/LoginScreen.tsx` | Toggles between the login and register forms. The register form is offered only when `GET /auth/signup` says sign-up is open. |
 | `ui/components/LoginForm.tsx` | Calls `useAuthStore().login`, which hits `POST /auth/login`. |
 | `ui/components/RegisterForm.tsx` | Calls `registerCompany` with `{ companyName, companyDomain, adminEmail, adminPassword, adminName, avatarConfig? }`, which hits `POST /auth/register-company` and then logs in automatically. |
 | `ui/screens/InviteAcceptScreen.tsx` | Reads the token from `/invite/:token`, validates it with `GET /auth/invites/:token`, then `acceptInvite` (`POST /auth/invites/:token/accept`) creates the account and logs in. It reuses `AvatarPicker` from the spatial module. |
 
 ## Notes
 
-- Backend validation: the company domain must look like `example.com`, the admin password needs at least 8 characters, and the invite password at least 6.
+- Backend validation: the company domain must look like `example.com`, and passwords need at least 8 characters.
   Show the server's message, which `ApiError` already flattens.
 - After a successful invite accept, the URL still reads `/invite/...`. `App.tsx` checks the path before auth, so clear it
   with `history.replaceState` when you touch this flow.
