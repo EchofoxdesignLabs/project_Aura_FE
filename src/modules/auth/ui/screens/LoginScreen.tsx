@@ -176,7 +176,7 @@ export function LoginScreen() {
 
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3 text-sm text-slate-400">
                 {isLoginMode
-                  ? 'New here? Ask your admin for an invite link.'
+                  ? 'New here, or forgot your password? Ask your admin for a link.'
                   : 'After a successful registration, the app will attempt to sign you in automatically with the admin credentials you just created.'}
               </div>
             </CardContent>

@@ -1,4 +1,5 @@
 import { socketService } from '@core/services/socket.service';
+import { useAuthStore } from '@core/store/auth.store';
 import { useGameStore } from '@core/store/game.store';
 import { useMediaStore } from '@core/store/media.store';
 import type { DeskGoToMineResponse, ZoneSnapshot } from '@core/types';
@@ -32,6 +33,10 @@ export class NetworkManager {
 
   public init(): void {
     socketService.on('office:state', this.handleOfficeStateForMovement);
+
+    socketService.on('access:changed', () => {
+      void useAuthStore.getState().refreshUser();
+    });
 
     // Player Events
     socketService.on('player:joined', (player) => {
@@ -204,6 +209,8 @@ export class NetworkManager {
     }
     this.pendingMove = null;
     this.lastSent = null;
+
+    socketService.off('access:changed');
 
     // Player Events
     socketService.off('player:joined');

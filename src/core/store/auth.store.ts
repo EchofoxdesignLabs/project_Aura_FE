@@ -47,7 +47,9 @@ export interface AuthState {
     password: string,
     avatarConfig?: AvatarConfig,
   ) => Promise<void>;
+  resetPassword: (token: string, password: string) => Promise<void>;
   updateAvatar: (avatarConfig: AvatarConfig) => Promise<void>;
+  refreshUser: () => Promise<void>;
   logout: () => void;
   hydrate: () => void;
   clearError: () => void;
@@ -173,7 +175,7 @@ function resetAuthState(set: (partial: Partial<AuthState>) => void): void {
   });
 }
 
-export const useAuthStore = create<AuthState>()((set) => ({
+export const useAuthStore = create<AuthState>()((set, get) => ({
   token: null,
   user: null,
   isAuthenticated: false,
@@ -266,6 +268,34 @@ export const useAuthStore = create<AuthState>()((set) => ({
       set({ error: normalizeErrorMessage(error) });
     }
   },
+  resetPassword: async (token, password) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await apiClient.post<LoginResponse>('/auth/reset-password', { token, password });
+      setAuthenticatedSession(set, response);
+    } catch (error) {
+      set({ isLoading: false, error: normalizeErrorMessage(error) });
+    }
+  },
+  /** Picks up a role change made by an admin, and signs out if the session no longer works. */
+  refreshUser: async () => {
+    const { token } = get();
+    if (!token) return;
+
+    try {
+      const response = await apiClient.get<CompanyUser>('/users/me');
+      const { user, token: currentToken } = get();
+      if (!user || currentToken !== token) return;
+
+      const nextUser = mapCompanyUserToAuthUser(response, user);
+      persistAuth(token, nextUser);
+      set({ user: nextUser });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401 && get().token === token) {
+        get().logout();
+      }
+    }
+  },
   updateAvatar: async (avatarConfig) => {
     set({ isLoading: true, error: null });
 
@@ -348,6 +378,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
         isLoading: false,
         error: null,
       });
+      void get().refreshUser();
     } catch {
       clearPersistedAuth();
       apiClient.setToken(null);

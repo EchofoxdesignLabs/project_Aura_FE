@@ -51,6 +51,7 @@ Env (`.env`, see `.env.example`): `VITE_AURA_API_URL` (default `http://localhost
 ## App flow (`src/App.tsx`)
 
 1. A path starting with `/invite/` shows `InviteAcceptScreen`.
+   `/reset-password` shows `ResetPasswordScreen`.
 2. Not authenticated: `LoginScreen`.
 3. No `currentOfficeId` in the game store: `OfficeSelectScreen`. This connects the socket and emits `office:join`.
 4. Otherwise: `GameContainer`, which boots Phaser, the SFU, media and the HUD.
@@ -107,7 +108,7 @@ CI/CD is `.github/workflows/frontend.yml`: pull requests are linted and built, a
 ## Known gaps (as of 2026-10)
 
 - No automated tests.
-- The JWT is stored in `localStorage` with a 1-day expiry, and there is no refresh or expiry check on hydrate. An expired token fails only at the socket handshake.
+- The JWT is stored in `localStorage` with a 1-day expiry, and there are no refresh tokens. `refreshUser()` signs out on load if it has expired.
 - Vite `base` is `/` so deep links (`/invite/:token`) load their assets. The host must serve `index.html` for unknown
   paths (the backend repo's `Caddyfile` does). Packaged Electron loads the hosted URL, so it shares this routing.
 - Lots of `console.log` in the hot paths (socket requests, SFU, office state).

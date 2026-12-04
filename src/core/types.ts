@@ -420,6 +420,8 @@ export interface SocketServerToClientEvents {
   'media:state': (payload: MediaStatePayload) => void;
   'desk:updated': (payload: DeskUpdatedPayload) => void;
   'player:avatar-updated': (payload: { userId: string; avatarConfig: AvatarConfig }) => void;
+  /** Our role changed, or we were removed from the company. */
+  'access:changed': () => void;
   'furniture:placed': (payload: PlacedFurnitureItem) => void;
   'furniture:removed': (payload: { instanceId: string }) => void;
   'furniture:moved': (payload: { instanceId: string; gridX: number; gridY: number; rotation: number }) => void;

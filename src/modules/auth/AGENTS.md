@@ -8,6 +8,7 @@ UI-only module. All state and REST calls live in `@core/store/auth.store`.
 | `ui/components/LoginForm.tsx` | Calls `useAuthStore().login`, which hits `POST /auth/login`. |
 | `ui/components/RegisterForm.tsx` | Calls `registerCompany` with `{ companyName, companyDomain, adminEmail, adminPassword, adminName, avatarConfig? }`, which hits `POST /auth/register-company` and then logs in automatically. |
 | `ui/screens/InviteAcceptScreen.tsx` | Reads the token from `/invite/:token`, validates it with `GET /auth/invites/:token`, then `acceptInvite` (`POST /auth/invites/:token/accept`) creates the account and logs in. It reuses `AvatarPicker` from the spatial module. |
+| `ui/screens/ResetPasswordScreen.tsx` | `/reset-password#<token>`, from a link an admin creates in the Team window. Sets the password (`POST /auth/reset-password`) and signs in. |
 
 ## Notes
 
